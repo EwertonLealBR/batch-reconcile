@@ -1,0 +1,1 @@
+"""Synthetic smoke test utilities."""

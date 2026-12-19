@@ -1,0 +1,14 @@
+.env
+.env.*
+*.log
+.DS_Store
+private/
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+*.jsonl
+!examples/**/*.jsonl
+.retry-*

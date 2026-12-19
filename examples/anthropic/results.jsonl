@@ -1,0 +1,2 @@
+{"custom_id":"two","result":{"type":"succeeded","message":{"role":"assistant","stop_reason":"end_turn","content":[{"type":"text","text":"Cedar"}]}}}
+{"custom_id":"one","result":{"type":"succeeded","message":{"role":"assistant","stop_reason":"end_turn","content":[{"type":"text","text":"Apple"}]}}}

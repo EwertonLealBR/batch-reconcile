@@ -1,0 +1,2 @@
+{"custom_id":"one","params":{"model":"example-model","max_tokens":24,"messages":[{"role":"user","content":"Name a fruit."}]}}
+{"custom_id":"two","params":{"model":"example-model","max_tokens":24,"messages":[{"role":"user","content":"Name a tree."}]}}

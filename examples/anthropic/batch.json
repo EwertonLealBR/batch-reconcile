@@ -1,0 +1,5 @@
+{
+  "type": "message_batch",
+  "processing_status": "ended",
+  "request_counts": {"processing": 0, "succeeded": 2, "errored": 0, "expired": 0, "canceled": 0}
+}

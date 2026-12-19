@@ -1,0 +1,2 @@
+{"custom_id":"sample-c","response":{"status_code":200,"body":{"object":"response","status":"incomplete","incomplete_details":{"reason":"max_output_tokens"},"output":[]}},"error":null}
+{"custom_id":"sample-a","response":{"status_code":200,"body":{"object":"response","status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"Blue"}]}]}},"error":null}

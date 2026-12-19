@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "batch-reconcile"
+version = "0.1.0"
+description = "Reconcile offline OpenAI and Anthropic batch exports without printing prompts or custom IDs"
+requires-python = ">=3.10"
+readme = "README.md"
+license = "MIT"
+dependencies = []
+keywords = ["openai", "anthropic", "jsonl", "batch", "reconciliation"]
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.scripts]
+batch-reconcile = "batch_reconcile.__main__:main"
+
+[tool.setuptools]
+packages = ["batch_reconcile"]
+
+[project.urls]
+Repository = "https://github.com/projetocortesoficial/batch-reconcile"
+Issues = "https://github.com/projetocortesoficial/batch-reconcile/issues"
