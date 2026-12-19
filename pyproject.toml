@@ -23,5 +23,5 @@ batch-reconcile = "batch_reconcile.__main__:main"
 packages = ["batch_reconcile"]
 
 [project.urls]
-Repository = "https://github.com/projetocortesoficial/batch-reconcile"
-Issues = "https://github.com/projetocortesoficial/batch-reconcile/issues"
+Repository = "https://github.com/EwertonLealBR/batch-reconcile"
+Issues = "https://github.com/EwertonLealBR/batch-reconcile/issues"
