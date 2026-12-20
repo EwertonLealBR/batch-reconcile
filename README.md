@@ -45,6 +45,42 @@ Optional installation from a local checkout in a virtual environment uses
 `python -m pip install .` and provides `batch-reconcile`. Pip may fetch
 setuptools for the build. Running from source needs no installation.
 
+## Check IDs before building the prompts
+
+If the IDs come from document names, a single dot in `doc.1` can stop an Anthropic
+batch at submission. Check them before retrieving the documents or building prompts.
+
+```python
+from batch_reconcile.check_ids import check_ids
+
+report = check_ids("anthropic", ["doc-1", "doc.2", "doc-1"])
+assert report["examples"] == [
+    {"reason": "anthropic_format", "line": 2},
+    {"reason": "duplicate", "line": 3, "first_line": 1},
+]
+```
+
+For a file, use one JSON object per line. Only `custom_id` is needed.
+Use `-` to read JSONL from stdin. For Anthropic, pass the individual requests,
+one per line, before wrapping them in the API's `requests` array.
+
+```sh
+python -m batch_reconcile.check_ids anthropic examples/anthropic/requests.jsonl
+```
+
+Both checks require unique, nonblank UTF-8 strings and at least one row.
+[Anthropic](https://platform.claude.com/docs/en/api/messages/batches/create)
+allows 1–64 ASCII letters, digits, underscores or hyphens and up to 100,000 requests.
+[OpenAI](https://developers.openai.com/api/reference/resources/batches/methods/create)
+allows up to 50,000 requests. The Anthropic character rule applies only to Anthropic.
+The checker never trims, rewrites or prints an ID.
+
+Exit 0 means the ID and row checks passed. Exit 1 reports counts and the first
+20 findings. A row can have multiple findings. Reading stops on the first excess
+row (`stopped_at_limit`). File or JSON errors exit 2. This does not check payloads,
+file size, model limits or acceptance by the provider. Auditing saved results
+still uses the original IDs, including historical formats.
+
 ## Limit a retry export
 
 ```sh

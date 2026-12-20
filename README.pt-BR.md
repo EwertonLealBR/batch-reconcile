@@ -14,6 +14,44 @@ Um lote pode ter três pedidos e três resultados, mas ainda faltar uma resposta
 Um resultado HTTP 200 também pode conter um texto cortado. A conferência
 identifica esses casos e evita incluir pedidos ambíguos na lista de nova tentativa.
 
+## Confira os identificadores antes de montar os prompts
+
+Se os identificadores vêm de nomes de documentos, um ponto em `doc.1` pode impedir
+o envio de todo o lote à Anthropic. Confira antes de buscar os documentos.
+
+```python
+from batch_reconcile.check_ids import check_ids
+
+relatorio = check_ids("anthropic", ["doc-1", "doc.2", "doc-1"])
+assert relatorio["examples"] == [
+    {"reason": "anthropic_format", "line": 2},
+    {"reason": "duplicate", "line": 3, "first_line": 1},
+]
+```
+
+Para usar um arquivo, coloque um objeto JSON por linha. Basta incluir `custom_id`.
+Use `-` para ler JSONL pela entrada padrão. Para a Anthropic, passe um pedido por
+linha antes de reuni-los na lista `requests` da API.
+
+```sh
+python -m batch_reconcile.check_ids anthropic examples/anthropic/requests.jsonl
+```
+
+Os dois modos exigem ao menos uma linha e identificadores únicos em texto UTF-8,
+sem valores vazios ou compostos apenas por espaços em branco.
+A [Anthropic](https://platform.claude.com/docs/en/api/messages/batches/create)
+aceita de 1 a 64 caracteres entre letras ASCII, dígitos, sublinhado ou hífen
+e até 100 mil pedidos. A [OpenAI](https://developers.openai.com/api/reference/resources/batches/methods/create)
+aceita até 50 mil pedidos. A regra de caracteres da Anthropic só vale para ela.
+O programa preserva cada identificador sem imprimi-lo.
+
+O código 0 indica aprovação nos testes de identificação e quantidade. O código 1
+informa as contagens e as primeiras 20 ocorrências. Uma linha pode ter vários
+problemas. A leitura para na primeira linha excedente (`stopped_at_limit`).
+Erros de arquivo ou JSON retornam 2. O comando não avalia o conteúdo dos pedidos,
+o tamanho do arquivo, limites do modelo ou aceitação pelo provedor. A conferência
+de resultados já salvos continua usando os identificadores originais, mesmo antigos.
+
 ## Teste com os exemplos
 
 Na raiz do repositório, rode o comando abaixo. Se necessário, use `python3`
