@@ -48,10 +48,18 @@ Se preferir instalar a partir do código local em um ambiente virtual, rode
 O pip poderá baixar o setuptools durante a instalação. Para uso offline,
 execute diretamente na pasta do projeto.
 
+## Limitar o arquivo de reenvio
+
+```sh
+python -m batch_reconcile openai examples/openai/requests.jsonl examples/openai/output.jsonl examples/openai/errors.jsonl --manifest examples/openai/batch.json --retry-limit 0
+```
+
+O exemplo retorna 1, um candidato, `retry_limit` em `retry_blockers` e nenhuma linha gravada. Escolha quantos pedidos expirados você está disposto a revisar. Se o total ultrapassar o limite, a exportação inteira fica bloqueada. Com `--retry-limit 10 --retry NOVO.jsonl` e 11 candidatos, nenhum arquivo novo é criado. Sem `--retry`, o comando apenas mostra a decisão. Na API use `retry_limit`. O padrão é sem limite. A contagem de pedidos não estima o preço.
+
 ## Conferir um lote real
 
 ```text
-python -m batch_reconcile PROVEDOR PEDIDOS RESULTADOS [RESULTADOS ...] [--manifest LOTE.json] [--details] [--retry NOVO.jsonl]
+python -m batch_reconcile PROVEDOR PEDIDOS RESULTADOS [RESULTADOS ...] [--manifest LOTE.json] [--details] [--retry-limit N] [--retry NOVO.jsonl]
 ```
 
 Separe os arquivos de **um único lote encerrado**. Inclua todos os resultados

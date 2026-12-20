@@ -37,6 +37,16 @@ class CommandLine(TestCase):
         self.assertNotIn("findings", report)
         self.assertFalse(self.retry.exists())
 
+    def test_preview_and_cap_retry_export(self):
+        args = ("openai", OPENAI / "requests.jsonl", OPENAI / "output.jsonl",
+                OPENAI / "errors.jsonl", "--manifest", OPENAI / "batch.json")
+        for export in ((), ("--retry", self.retry)):
+            run = self.run_cli(*args, "--retry-limit", "0", *export)
+            self.assertEqual(run.returncode, 1, run.stderr)
+            self.assertEqual(json.loads(run.stdout)["retry_blockers"], ["retry_limit"])
+            self.assertFalse(self.retry.exists())
+        self.assertEqual(self.run_cli(*args, "--retry-limit", "-1").returncode, 2)
+
     def test_export_example(self):
         run = self.run_cli(
             "openai", OPENAI / "requests.jsonl",

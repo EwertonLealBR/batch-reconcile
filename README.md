@@ -45,10 +45,18 @@ Optional installation from a local checkout in a virtual environment uses
 `python -m pip install .` and provides `batch-reconcile`. Pip may fetch
 setuptools for the build. Running from source needs no installation.
 
+## Limit a retry export
+
+```sh
+python -m batch_reconcile openai examples/openai/requests.jsonl examples/openai/output.jsonl examples/openai/errors.jsonl --manifest examples/openai/batch.json --retry-limit 0
+```
+
+Expect exit 1, one candidate, `retry_limit` in `retry_blockers` and zero written lines. Set the limit to the largest number of expired requests you are willing to review. If more qualify, the entire export is withheld. Combining `--retry-limit 10` with `--retry NEW.jsonl` never selects just the first ten of a larger set. Without `--retry` the command only previews the decision. The API keyword is `retry_limit`. The default has no cap. This is a request count, not a price estimate.
+
 ## Audit your own files
 
 ```text
-python -m batch_reconcile PROVIDER REQUESTS RESULTS [RESULTS ...] [--manifest BATCH.json] [--details] [--retry NEW.jsonl]
+python -m batch_reconcile PROVIDER REQUESTS RESULTS [RESULTS ...] [--manifest BATCH.json] [--details] [--retry-limit N] [--retry NEW.jsonl]
 ```
 
 Use immutable exports from **one finished batch**, including all output

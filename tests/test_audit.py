@@ -60,6 +60,47 @@ class Audit(TestCase):
             "status": "expired",
         }])
 
+    def test_crlf_and_escaped_unicode_ids_preserve_expired_bytes(self):
+        row = json.dumps(request("ação"), ensure_ascii=False, indent=None).encode()
+        self.source.write_bytes(row + b"\r\n" + json.dumps(request("B")).encode() + b"\r\n")
+        self.output.write_bytes(json.dumps(result("B")).encode() + b"\r\n" +
+                                json.dumps(result("ação", "expired"), ensure_ascii=True).encode())
+        report = self.audit()
+        self.assertEqual(report["retry_written"], 1)
+        self.assertEqual(report["retry_blockers"], [])
+        self.assertEqual(self.retry.read_bytes(), row + b"\n")
+
+    def test_decoded_duplicate_ids_block_export(self):
+        first = json.dumps(request("ação"), ensure_ascii=False).encode()
+        second = json.dumps(request("ação"), ensure_ascii=True).encode()
+        self.source.write_bytes(first + b"\r\n" + second)
+        self.output.write_bytes(json.dumps(result("ação", "expired")).encode())
+        report = self.audit()
+        self.assertIn("duplicate_request", report["retry_blockers"])
+        self.assertFalse(self.retry.exists())
+
+    def test_retry_limit_never_exports_a_partial_selection(self):
+        self.write("output", result("A", "expired"), result("B", "expired"))
+        for limit in (0, 1):
+            report = self.audit(retry_limit=limit)
+            self.assertEqual(report["retry_candidates"], 2)
+            self.assertEqual(report["retry_blockers"], ["retry_limit"])
+            self.assertEqual(report["retry_written"], 0)
+            self.assertFalse(self.retry.exists())
+        report = self.audit(retry_limit=2)
+        self.assertEqual(report["retry_blockers"], [])
+        self.assertEqual(report["retry_written"], 2)
+        self.assertEqual(self.retry.read_bytes(), self.source.read_bytes())
+
+    def test_retry_limit_validates_input_and_keeps_other_blockers(self):
+        for bad in (True, -1, 0.5, "2"):
+            with self.assertRaises(AuditError):
+                self.audit(retry_limit=bad)
+        self.write("output", result("A", "expired"))
+        report = self.audit(retry_limit=0)
+        self.assertEqual(report["retry_blockers"], ["missing", "retry_limit"])
+        self.assertFalse(self.retry.exists())
+
     def test_shuffled_many_preserves_original_order(self):
         ids = [f"test-{i}" for i in range(800)]
         self.write("requests", *(request(cid) for cid in ids))

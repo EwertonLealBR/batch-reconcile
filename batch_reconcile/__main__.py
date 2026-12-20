@@ -20,6 +20,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifest", help="single provider batch metadata JSON object")
     parser.add_argument("--details", action="store_true", help="include line references")
     parser.add_argument(
+        "--retry-limit", type=int, metavar="N",
+        help="withhold the entire retry export if more than N requests qualify",
+    )
+    parser.add_argument(
         "--retry", metavar="NEW.jsonl",
         help="export explicitly expired requests only. Contains original prompts",
     )

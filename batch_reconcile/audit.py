@@ -157,6 +157,7 @@ def reconcile(
     provider: Provider,
     manifest: PathArg | None = None,
     retry: PathArg | None = None,
+    retry_limit: int | None = None,
     details: bool = False,
 ) -> dict:
     """Audit one batch and optionally export only unambiguous expired requests.
@@ -164,14 +165,17 @@ def reconcile(
     Pass results in a list, including any separate error files. The returned
     JSON-compatible report never includes prompts, paths, IDs or generations.
     A report with ok=False is still a completed audit, not an AuditError.
+    If more than retry_limit requests qualify, the entire export is withheld.
     """
     if provider not in ("openai", "anthropic"):
         raise AuditError("provider must be openai or anthropic")
     if isinstance(results, (str, bytes, os.PathLike)):
         raise AuditError("pass result paths as a list")
+    if retry_limit is not None and (type(retry_limit) is not int or retry_limit < 0):
+        raise AuditError("retry_limit must be a non-negative integer")
     try:
         return _reconcile(
-            Path(requests), results, provider, manifest, retry, details
+            Path(requests), results, provider, manifest, retry, details, retry_limit
         )
     except (OSError, UnicodeError):
         raise AuditError("file operation failed, check paths, permissions and link support") from None
@@ -180,6 +184,7 @@ def reconcile(
 def _reconcile(
     source: Path, results: Iterable[PathArg], provider: Provider,
     manifest: PathArg | None, retry: PathArg | None, details: bool,
+    retry_limit: int | None,
 ) -> dict:
     groups: dict[str, Group] = defaultdict(Group)
     digest = sha256()
@@ -240,6 +245,7 @@ def _reconcile(
             ("missing", outcomes["missing"]),
             ("unverified", outcomes["unverified"]),
             ("manifest", check not in ("matched", "not_provided")),
+            ("retry_limit", retry_limit is not None and len(candidates) > retry_limit),
         ) if present
     ]
     written = 0
